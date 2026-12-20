@@ -1,12 +1,18 @@
 {
   "domain": "siemens_logo_modbus",
   "name": "Siemens Logo Modbus",
-  "version": "1.1.0",
-  "documentation": "https://github.com/AndriesMuylaert/siemens-logo-modbus",
-  "issue_tracker": "https://github.com/AndriesMuylaert/siemens-logo-modbus/issues",
-  "requirements": ["pymodbus>=3.6.9"],
-  "dependencies": ["modbus"],  
+  "codeowners": [
+    "@AndriesMuylaert"
+  ],
   "config_flow": true,
+  "dependencies": [
+    "modbus"
+  ],
+  "documentation": "https://github.com/AndriesMuylaert/siemens-logo-modbus",
   "iot_class": "local_polling",
-  "codeowners": ["@AndriesMuylaert"]
+  "issue_tracker": "https://github.com/AndriesMuylaert/siemens-logo-modbus/issues",
+  "requirements": [
+    "pymodbus>=3.6.9"
+  ],
+  "version": "1.1.0"
 }
