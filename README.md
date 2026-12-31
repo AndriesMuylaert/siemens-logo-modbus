@@ -29,6 +29,8 @@ The idea behind this is to use two Siemens Logos in master-slave mode, where the
 
 As the best workaround for this, I therefore set the digital status of the second Logo’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second Logo’s outputs (all logic is in the master). The master Logo contains a 5-bit-to-32 converter, which allows you to control up to 32 outputs; this could potentially be expanded with additional M bits.
 
+To make it easier and more readable to control the memory bits, a Decimal Selector is provided: enter a number, and the M10–M14 (LSB–MSB) bits are set for 1 second (one-shot). In my setup, 1 will control the first digital output (NQ1) of the slave Logo, 2 > NQ2, 3 > NQ3, and so on. This logic can also be used for other purposes.
+
 #### NQ Virtual Outputs (NQ1–NQ16)
 When enabled, AQ1 and AQ2 are treated as byte values where each bit represents a virtual digital output:
 - **AQ1** (8 bits) → **NQ1–NQ8**
