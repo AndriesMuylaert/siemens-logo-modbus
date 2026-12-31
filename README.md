@@ -51,6 +51,10 @@ The value **automatically resets to 0 after 1 second**, making it a one-shot tri
 
 Example: decimal **19** = binary **10011** → M10=**1**, M11=**0**, M12=**0**, M13=**1**, M14=**1**
 
+**Tip:** You can convert the 5 digital bits in the Logo! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use the 32 inputs to control lights (or anything else) in your home.
+
+![Logo! software example: memory bits M10 to M14 filtered with AND blocks into separate outputs 1, 2 and 3](docs/m10-m14-and-blocks.png)
+
 ## Requirements
 
 - Home Assistant **Core 2026.3+**
