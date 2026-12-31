@@ -27,7 +27,7 @@ A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
 
 The idea behind this is to use two Siemens Logos in master-slave mode, where the master Logo contains all the logic and controls the second Logo; the second Logo itself contains no logic (=slave). It is fairly easy to control the first Logo, but there are few commands available for the slaves; suggestions on this are always welcome.
 
-As the best workaround for this, I therefore set the digital status of the second Logo’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second Logo’s outputs (all logic is in the master). The master Logo contains a 5-bit-to-32 converter, which allows you to control up to 32 outputs; this could potentially be expanded with additional M bits.
+As the best workaround for this, I therefore set the digital status of the second Logo’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second Logo’s outputs (all logic is in the master). The master Logo contains a 5-bit-to-32 converter, which allows you to control up to 31 outputs (values 1–31; 0 is the resting state); this could potentially be expanded with additional M bits.
 
 To make it easier and more readable to control the memory bits, a Decimal Selector is provided: enter a number, and the M10–M14 (LSB–MSB) bits are set for 1 second (one-shot). In my setup, 1 will control the first digital output (NQ1) of the slave Logo, 2 > NQ2, 3 > NQ3, and so on. This logic can also be used for other purposes.
 
@@ -57,7 +57,7 @@ The value **automatically resets to 0 after 1 second**, making it a one-shot tri
 
 Example: decimal **19** = binary **10011** → M14=**1**, M13=**0**, M12=**0**, M11=**1**, M10=**1**
 
-**Tip:** You can convert the 5 digital bits in the Logo! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use the 32 inputs to control lights (or anything else) in your home.
+**Tip:** You can convert the 5 digital bits in the Logo! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use values 1–31 to control lights (or anything else) in your home.
 
 ![Logo! software example: memory bits M10 to M14 filtered with AND blocks into separate outputs 1, 2 and 3](docs/m10-m14-and-blocks.png)
 
