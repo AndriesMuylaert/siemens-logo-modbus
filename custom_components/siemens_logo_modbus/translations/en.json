@@ -3,7 +3,7 @@
     "step": {
       "user": {
         "title": "Siemens Logo Modbus",
-        "description": "Configure your Siemens Logo! 8.4. Set a count to 0 to disable that address space.\n\nThis integration was fully generated with Claude (Anthropic).",
+        "description": "Configure your Siemens Logo! 8.4. Set a count to 0 to disable that address space.\n\nThis integration was made possible with the help of Claude from Anthropic.",
         "data": {
           "host":              "Modbus IP Address",
           "port":              "Modbus Port",
