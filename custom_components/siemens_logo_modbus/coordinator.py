@@ -72,13 +72,28 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._client = AsyncModbusTcpClient(host=self._host, port=self._port)
         self._m_selector_reset_task: asyncio.Task | None = None
+        self._stopping = asyncio.Event()
+        self._closed = False
 
     # ── Connection ────────────────────────────────────────────────────────────
 
     async def _ensure_connected(self) -> None:
+        if self._closed:
+            raise UpdateFailed("Connection to Logo is closed")
         if not self._client.connected:
             if not await self._client.connect():
                 raise UpdateFailed(f"Cannot connect to Logo at {self._host}:{self._port}")
+
+    async def async_shutdown(self) -> None:
+        """Stop polling, finish a pending M selector reset, close the connection."""
+        await super().async_shutdown()
+        self._stopping.set()
+        task = self._m_selector_reset_task
+        if task and not task.done():
+            # Without this reset M10-M14 would stay on in the Logo.
+            await asyncio.wait({task})
+        self._closed = True
+        self._client.close()
 
     def _skw(self) -> dict:
         return {_SLAVE_KW: LOGO_SLAVE}
@@ -187,13 +202,18 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
 
     async def _reset_m_selector_after_delay(self) -> None:
-        await asyncio.sleep(M_SELECTOR_RESET_S)
+        try:
+            # Wait for the reset delay, or reset at once when shutting down.
+            await asyncio.wait_for(self._stopping.wait(), M_SELECTOR_RESET_S)
+        except asyncio.TimeoutError:
+            pass
         try:
             await self._ensure_connected()
             for bit_pos in range(M_SELECTOR_COUNT):
                 coil_addr = M_BASE + M_SELECTOR_START + bit_pos
                 await self._client.write_coil(address=coil_addr, value=False, **self._skw())
-            await self.async_request_refresh()
+            if not self._stopping.is_set():
+                await self.async_request_refresh()
         except Exception as exc:  # noqa: BLE001
             _LOGGER.warning("M selector auto-reset failed: %s", exc)
 
