@@ -6,7 +6,7 @@
 [![Home Assistant](https://img.shields.io/badge/Home%20Assistant-Custom%20Integration-blue.svg?style=for-the-badge&logo=homeassistant&logoColor=white)](https://www.home-assistant.io/)
 [![Buy Me A Coffee](https://img.shields.io/badge/Buy%20Me%20A%20Coffee-Andries%20Muylaert-ffdd00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://www.buymeacoffee.com/AndriesMuylaert)
 
-> **This integration was fully generated with [Claude](https://claude.ai) by Anthropic.**
+> **This integration was made possible with the help of [Claude](https://claude.ai) from Anthropic.**
 
 A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
 
