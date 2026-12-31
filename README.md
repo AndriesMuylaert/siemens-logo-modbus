@@ -8,7 +8,7 @@
 
 > **This integration was made possible with the help of [Claude](https://claude.ai) from Anthropic.**
 
-A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
+A HACS custom integration for **Siemens LOGO! 8.4** PLCs using Modbus TCP.
 
 > *Siemens*, *LOGO!* and *LOGO!Soft Comfort* are trademarks or registered trademarks of Siemens AG. This integration is an independent project and is not affiliated with or endorsed by Siemens. Use it at your own risk.
 
@@ -27,11 +27,11 @@ A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
 
 ### Special Features
 
-The idea behind this is to use two Siemens Logos in master-slave mode, where the master Logo contains all the logic and controls the second Logo; the second Logo itself contains no logic (=slave). It is fairly easy to control the first Logo, but there are few commands available for the slaves; suggestions on this are always welcome.
+The idea behind this is to use two Siemens LOGO! units in master-slave mode, where the master LOGO! contains all the logic and controls the second LOGO!; the second LOGO! itself contains no logic (=slave). It is fairly easy to control the first LOGO!, but there are few commands available for the slaves; suggestions on this are always welcome.
 
-As the best workaround for this, I therefore set the digital status of the second Logo’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second Logo’s outputs (all logic is in the master). The master Logo contains a 5-bit-to-32 converter, which allows you to control up to 31 outputs (values 1–31; 0 is the resting state); this could potentially be expanded with additional M bits.
+As the best workaround for this, I therefore set the digital status of the second LOGO!’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second LOGO!’s outputs (all logic is in the master). The master LOGO! contains a 5-bit-to-32 converter, which allows you to control up to 31 outputs (values 1–31; 0 is the resting state); this could potentially be expanded with additional M bits.
 
-To make it easier and more readable to control the memory bits, a Decimal Selector is provided: enter a number, and the M10–M14 (LSB–MSB) bits are set for 1 second (one-shot). In my setup, 1 will control the first digital output (NQ1) of the slave Logo, 2 > NQ2, 3 > NQ3, and so on. This logic can also be used for other purposes.
+To make it easier and more readable to control the memory bits, a Decimal Selector is provided: enter a number, and the M10–M14 (LSB–MSB) bits are set for 1 second (one-shot). In my setup, 1 will control the first digital output (NQ1) of the slave LOGO!, 2 > NQ2, 3 > NQ3, and so on. This logic can also be used for other purposes.
 
 #### NQ Virtual Outputs (NQ1–NQ16)
 When enabled, AQ1 and AQ2 are treated as byte values where each bit represents a virtual digital output:
@@ -41,7 +41,7 @@ When enabled, AQ1 and AQ2 are treated as byte values where each bit represents a
 Each NQ entity is exposed as a `switch` in Home Assistant. Writing to an NQ switch performs a read-modify-write on the underlying AQ register. Requires **AQ count ≥ 2**.
 
 #### M10–M14 Decimal Selector
-When enabled, a single `number` entity (range 0–31) is exposed. Setting a value writes bits M10–M14 as individual Modbus coils — useful for sending a 5-bit command to a slave Logo in the background.
+When enabled, a single `number` entity (range 0–31) is exposed. Setting a value writes bits M10–M14 as individual Modbus coils — useful for sending a 5-bit command to a slave LOGO! in the background.
 
 The value **automatically resets to 0 after 1 second**, making it a one-shot trigger.
 
@@ -59,14 +59,14 @@ The value **automatically resets to 0 after 1 second**, making it a one-shot tri
 
 Example: decimal **19** = binary **10011** → M14=**1**, M13=**0**, M12=**0**, M11=**1**, M10=**1**
 
-**Tip:** You can convert the 5 digital bits in the Logo! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use values 1–31 to control lights (or anything else) in your home.
+**Tip:** You can convert the 5 digital bits in the LOGO! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use values 1–31 to control lights (or anything else) in your home.
 
-![Logo! software example: memory bits M10 to M14 filtered with AND blocks into separate outputs 1, 2 and 3](docs/m10-m14-and-blocks.png)
+![LOGO! software example: memory bits M10 to M14 filtered with AND blocks into separate outputs 1, 2 and 3](docs/m10-m14-and-blocks.png)
 
 ## Requirements
 
 - Home Assistant **Core 2026.3+**
-- Siemens Logo! **8.4** with Modbus TCP enabled
+- Siemens LOGO! **8.4** with Modbus TCP enabled
 - Python package: `pymodbus>=3.6.9` (installed automatically)
 
 ## Installation via HACS
@@ -92,8 +92,8 @@ Go to **Settings → Devices & Services → Add Integration** and search for *Si
 
 | Setting | Default | Range | Description |
 |---|---|---|---|
-| Modbus IP Address | *(empty)* | any IPv4 | IP of the Logo |
-| Modbus Port | `510` | 1–65535 | TCP port (Logo default: 510) |
+| Modbus IP Address | *(empty)* | any IPv4 | IP of the LOGO! |
+| Modbus Port | `510` | 1–65535 | TCP port (LOGO! default: 510) |
 | Refresh Interval | `2` s | 1–10 s | Poll frequency |
 | Digital Inputs – I | `20` | 1–24 | Number of wired inputs |
 | Digital Outputs – Q | `16` | 1–20 | Number of wired outputs |
@@ -121,9 +121,9 @@ All settings can be changed later via **Configure** in the integration card.
 | VW | 0–850 | Holding Register (HR) 1–425 | R/W | word |
 | AM | 1–64 | Holding Register (HR) 529–592 | R/W | word |
 
-## Logo! Modbus Setup
+## LOGO! Modbus Setup
 
-1. In Logo!Soft Comfort or the web interface: **Ethernet → Connections → Server** – enable Modbus TCP
+1. In LOGO!Soft Comfort or the web interface: **Ethernet → Connections → Server** – enable Modbus TCP
 2. Note the IP address and port (default **510**)
 3. Slave/Unit ID is fixed at **1**
 
