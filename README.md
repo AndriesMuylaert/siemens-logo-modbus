@@ -37,19 +37,19 @@ When enabled, a single `number` entity (range 0–31) is exposed. Setting a valu
 
 The value **automatically resets to 0 after 1 second**, making it a one-shot trigger.
 
-**Bit order: M10 is the most significant bit (MSB), M14 is the least significant bit (LSB).**
+**Bit order: M10 is the least significant bit (LSB), M14 is the most significant bit (MSB).**
 
 | Decimal | M10 | M11 | M12 | M13 | M14 |
 |---------|:---:|:---:|:---:|:---:|:---:|
 | 0  | 0 | 0 | 0 | 0 | 0 |
-| 1  | 0 | 0 | 0 | 0 | 1 |
-| 2  | 0 | 0 | 0 | 1 | 0 |
-| 3  | 0 | 0 | 0 | 1 | 1 |
-| 16 | 1 | 0 | 0 | 0 | 0 |
-| 19 | 1 | 0 | 0 | 1 | 1 |
+| 1  | 1 | 0 | 0 | 0 | 0 |
+| 2  | 0 | 1 | 0 | 0 | 0 |
+| 3  | 1 | 1 | 0 | 0 | 0 |
+| 16 | 0 | 0 | 0 | 0 | 1 |
+| 19 | 1 | 1 | 0 | 0 | 1 |
 | 31 | 1 | 1 | 1 | 1 | 1 |
 
-Example: decimal **19** = binary **10011** → M10=**1**, M11=**0**, M12=**0**, M13=**1**, M14=**1**
+Example: decimal **19** = binary **10011** → M14=**1**, M13=**0**, M12=**0**, M11=**1**, M10=**1**
 
 **Tip:** You can convert the 5 digital bits in the Logo! 8.3 software (or later) to up to 32 decimal values by filtering them with AND blocks; see the example below. You can then use the 32 inputs to control lights (or anything else) in your home.
 

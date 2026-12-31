@@ -169,9 +169,8 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Write decimal_value (0-31) into M10-M14 as individual coils, then reset after 1 s."""
         await self._ensure_connected()
         for bit_pos in range(M_SELECTOR_COUNT):
-            # M14=LSB, M10=MSB: coil offset 0→M10=bit4, offset 4→M14=bit0
-            decimal_bit = (M_SELECTOR_COUNT - 1 - bit_pos)
-            bit_val = bool((decimal_value >> decimal_bit) & 1)
+            # M10=LSB, M14=MSB: coil offset 0→M10=bit0, offset 4→M14=bit4
+            bit_val = bool((decimal_value >> bit_pos) & 1)
             coil_addr = M_BASE + M_SELECTOR_START + bit_pos
             r = await self._client.write_coil(address=coil_addr, value=bit_val, **self._skw())
             if r.isError():
@@ -240,9 +239,8 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
                 for bit_pos in range(M_SELECTOR_COUNT):
                     idx = M_SELECTOR_START + bit_pos
                     if idx < len(m_bits) and m_bits[idx]:
-                        # M14=LSB, M10=MSB: coil offset 0→M10=bit4, offset 4→M14=bit0
-                        decimal_bit = M_SELECTOR_COUNT - 1 - bit_pos
-                        val |= (1 << decimal_bit)
+                        # M10=LSB, M14=MSB: coil offset 0→M10=bit0, offset 4→M14=bit4
+                        val |= (1 << bit_pos)
                 data["M_SELECTOR"] = val
 
             return data
