@@ -25,6 +25,10 @@ A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
 
 ### Special Features
 
+The idea behind this is to use two Siemens Logos in master-slave mode, where the master Logo contains all the logic and controls the second Logo; the second Logo itself contains no logic (=slave). It is fairly easy to control the first Logo, but there are few commands available for the slaves; suggestions on this are always welcome.
+
+As the best workaround for this, I therefore set the digital status of the second Logo’s outputs to two analog outputs, AQ1 and AQ2 (D/A conversion, 16 bits); conversely, I store a value in memory (M10–M14) to control the second Logo’s outputs (all logic is in the master). The master Logo contains a 5-bit-to-32 converter, which allows you to control up to 32 outputs; this could potentially be expanded with additional M bits.
+
 #### NQ Virtual Outputs (NQ1–NQ16)
 When enabled, AQ1 and AQ2 are treated as byte values where each bit represents a virtual digital output:
 - **AQ1** (8 bits) → **NQ1–NQ8**
