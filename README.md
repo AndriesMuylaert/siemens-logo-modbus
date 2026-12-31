@@ -10,6 +10,8 @@
 
 A HACS custom integration for **Siemens Logo! 8.4** PLCs using Modbus TCP.
 
+> *Siemens*, *LOGO!* and *LOGO!Soft Comfort* are trademarks or registered trademarks of Siemens AG. This integration is an independent project and is not affiliated with or endorsed by Siemens. Use it at your own risk.
+
 ## Features
 
 | Address Type | HA Platform | Direction | Unit | Description |
