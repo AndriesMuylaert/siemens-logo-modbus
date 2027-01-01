@@ -62,8 +62,14 @@ class LogoWordNumber(CoordinatorEntity[SiemensLogoCoordinator], NumberEntity):
         self._addr_type   = addr_type
         self._index       = index
         self._modbus_addr = modbus_addr
+        # Unique ID unchanged, so existing entities keep their history.
         self._attr_unique_id   = f"{entry.entry_id}_{addr_type}_{index + 1}"
-        self._attr_name        = f"{addr_type}{index + 1}"
+        if addr_type == "VW":
+            # V memory is byte addressed: holding register n holds VW(2n-2),
+            # so the word at index i is VW(2i).
+            self._attr_name    = f"VW{2 * index}"
+        else:
+            self._attr_name    = f"{addr_type}{index + 1}"
         self._attr_device_info = _device_info(entry.entry_id)
 
     @property

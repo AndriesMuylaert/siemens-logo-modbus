@@ -22,7 +22,7 @@ A HACS custom integration for **Siemens LOGO! 8.4** PLCs using Modbus TCP.
 | **V** – Flag Bits | `switch` | R/W | bit | Variable memory bits (V0.0–V850.7, default off) |
 | **AI** – Analog Inputs | `sensor` | R | word | Analog input values (AI1–AI8, default off) |
 | **AQ** – Analog Outputs | `number` | R/W | word | Analog outputs (AQ1–AQ8, default off) |
-| **VW** – Analog Memory | `number` | R/W | word | Variable word registers (VW1–VW425, default off) |
+| **VW** – Analog Memory | `number` | R/W | word | Variable word registers (VW0–VW848, even byte addresses, default off) |
 | **AM** – Analog Memory 2 | `number` | R/W | word | Analog memory registers (AM1–AM64, default off) |
 
 ### Special Features
@@ -118,7 +118,7 @@ All settings can be changed later via **Configure** in the integration card.
 | V | 0.0–850.7 | Coil 1–6808 | R/W | bit |
 | AI | 1–8 | Input Register (IR) 1–8 | R | word |
 | AQ | 1–8 | Holding Register (HR) 513–520 | R/W | word |
-| VW | 0–850 | Holding Register (HR) 1–425 | R/W | word |
+| VW | 0–848 (even) | Holding Register (HR) 1–425 (HR n = VW 2n−2) | R/W | word |
 | AM | 1–64 | Holding Register (HR) 529–592 | R/W | word |
 
 ## LOGO! Modbus Setup

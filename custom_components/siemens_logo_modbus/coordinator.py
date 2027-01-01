@@ -72,6 +72,8 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         )
         self._client = AsyncModbusTcpClient(host=self._host, port=self._port)
         self._m_selector_reset_task: asyncio.Task | None = None
+        # Serialises the read-modify-write of the AQ registers that hold NQ bits.
+        self._nq_lock = asyncio.Lock()
         self._stopping = asyncio.Event()
         self._closed = False
 
@@ -170,13 +172,21 @@ class SiemensLogoCoordinator(DataUpdateCoordinator[dict[str, Any]]):
             reg_addr = NQ_AQ2_MODBUS_ADDR
             bit_pos  = nq_index - 8
 
-        regs = await self._read_holding_registers(reg_addr, 1)
-        current = regs[0] if regs else 0
-        if value:
-            new_val = current | (1 << bit_pos)
-        else:
-            new_val = current & ~(1 << bit_pos)
-        await self.async_write_register(reg_addr, new_val)
+        # Without the lock, two NQ switches changed at once (a group or a scene)
+        # could both read the old value, and the last write would undo the other.
+        async with self._nq_lock:
+            regs = await self._read_holding_registers(reg_addr, 1)
+            current = regs[0] if regs else 0
+            if value:
+                new_val = current | (1 << bit_pos)
+            else:
+                new_val = current & ~(1 << bit_pos)
+            r = await self._client.write_register(
+                address=reg_addr, value=new_val, **self._skw()
+            )
+            if r.isError():
+                raise ModbusException(f"write_register error at {reg_addr}")
+        await self.async_request_refresh()
 
     # ── M10-M14 selector write ────────────────────────────────────────────────
 
