@@ -1,0 +1,44 @@
+You are building a HACS custom integration for Home Assistant called "Siemens Logo Modbus".
+Repository: AndriesMuylaert/siemens-logo-modbus. Integration folder: custom_components/siemens_logo_modbus (domain siemens_logo_modbus). Also deliver README.md, hacs.json, LICENSE (MIT, Andries Muylaert), icon.svg, brand images, docs/*.png, GitHub workflows and tests.
+
+GOAL
+Read and write the address spaces of a Siemens LOGO! 8.4 PLC over Modbus TCP, so inputs, outputs, memory bits and analog words become Home Assistant entities. Extra features for a master / slave setup of two LOGO! units: NQ virtual outputs and an M10-M14 decimal selector.
+
+HOME ASSISTANT
+Core 2026.12 (README requirement: Core 2026.3+). manifest.json keys in this order: domain, name "Siemens Logo Modbus", codeowners ["@AndriesMuylaert"], config_flow true, dependencies ["modbus"], documentation, iot_class local_polling, issue_tracker, requirements ["pymodbus>=3.6.9"], version (last released 1.2.5). hacs.json: name "Siemens Logo Modbus", render_readme true. Platforms binary_sensor, switch, sensor, number, fed by one DataUpdateCoordinator. One device per entry: identifiers (domain, entry_id), name "Siemens Logo", manufacturer "Siemens", model "Logo! 8.4". All entities use has_entity_name.
+
+CONFIGURATION (config flow, and an options flow with the same form; options override data)
+- host (empty by default), port 510 (1-65535), refresh_interval 2 s (1-10).
+- input_count I 20 (1-24), output_count Q 16 (1-20), m_count M 16 (0-64), v_count V 0 (0-6808), ai_count AI 0 (0-8), aq_count AQ 0 (0-8), vw_count VW 0 (0-425), am_count AM 0 (0-64). 0 disables that address space.
+- enable_nq (default off): NQ1-NQ16 virtual outputs. enable_m_selector (default off): M10-M14 selector.
+- Connection test: open a Modbus TCP connection to host:port, error cannot_connect. Entry title "Siemens Logo @ <host>:<port>". Changing the options reloads the entry.
+- Translations (en.json): user and init steps with data and data_description for every field, the step description ends with "This integration was made possible with the help of Claude from Anthropic."
+
+MODBUS (unit ID fixed at 1, 0-based addresses)
+- I: discrete inputs from 0. Q: coils from 8192. M: coils from 8256. V: coils from 0, read in chunks of 2000. AI: input registers from 0. AQ: holding registers from 512. VW: holding registers from 0, read in chunks of 125. AM: holding registers from 528.
+- pymodbus renamed slave= to device_id= in 3.12: detect the keyword from the signature of ModbusClientMixin.read_discrete_inputs and use whichever exists.
+- One AsyncModbusTcpClient, reconnect when disconnected, every read and write checks isError(). Any Modbus error or unexpected exception becomes UpdateFailed.
+
+ENTITIES (keep these unique IDs exactly, existing users have history on them)
+- I -> binary_sensor "I<n>", unique_id <entry_id>_I_<n> (n from 1).
+- Q, M -> switch "Q<n>" / "M<n>", V -> switch named "V<byte>.<bit>" (index // 8, index % 8). Their unique_id is <entry_id>_<type>_<index> with the 0-based index (historic, do not change).
+- AI -> sensor "AI<n>", state_class measurement, unique_id <entry_id>_AI_<n>.
+- AQ, AM -> number "AQ<n>" / "AM<n>"; VW -> number named after the byte address "VW<2 x index>" (holding register n holds VW 2n-2, so VW0, VW2 ... VW848). Numbers: box mode, 0-65535, step 1, unique_id <entry_id>_<type>_<index + 1>.
+- NQ1-NQ16 (enable_nq): switches, unique_id <entry_id>_NQ_<n>. NQ1-8 are bits 0-7 of AQ1 (register 512), NQ9-16 bits 0-7 of AQ2 (register 513), both read every poll. Writing one bit is a read-modify-write of its register, serialised with an asyncio.Lock so two switches changed at once (group, scene) cannot undo each other; refresh after the lock is released.
+- M10-M14 Selector (enable_m_selector, needs m_count >= 14): number 0-31, box mode, icon mdi:code-braces, unique_id <entry_id>_M_SELECTOR. Writing sets coils M10 (LSB) ... M14 (MSB), refreshes, and resets all five to 0 after 1 second (one-shot trigger; a new value cancels a pending reset). The value shown is read back from M10-M14.
+- Shutdown: stop polling, do a pending selector reset at once (otherwise M10-M14 stay on in the LOGO!), then close the connection and refuse to reconnect.
+
+README
+Title "Siemens Logo Modbus – Home Assistant Integration". Under it: the my.home-assistant HACS repository button, then HACS Custom, Home Assistant Custom Integration and Buy Me A Coffee (AndriesMuylaert) badges in for-the-badge style, no "Default" badge. The Claude line: "This integration was made possible with the help of Claude from Anthropic." Trademark notice: *Siemens*, *LOGO!* and *LOGO!Soft Comfort* are trademarks or registered trademarks of Siemens AG; independent project, not affiliated with or endorsed by Siemens; use at your own risk. Write LOGO! in prose (the integration name stays "Siemens Logo Modbus"). Sections: Features table (address type, platform, direction, unit, description), Special Features (the master / slave idea, NQ virtual outputs, M10-M14 decimal selector with its bit table and the AND-block example image docs/m10-m14-and-blocks.png), Requirements, Installation via HACS (one-click and manual custom repository), Configuration table, Modbus address space reference (1-based Modbus addresses as LOGO!Soft Comfort shows them), LOGO! Modbus setup, HACS icon note, Credits, Support (docs/buymeacoffee-qr.png linked to buymeacoffee.com/AndriesMuylaert), "© Andries Muylaert – MIT License".
+
+BRANDING
+custom_components/siemens_logo_modbus/brand and the root brand/ folder both hold icon.png (256), logo.png, logo@2x.png, dark_logo.png and dark_logo@2x.png. The logo is a landscape image (height 128, @2x 256) that differs from the icon, or hassfest warns and HACS refuses the addition: the icon, then "LOGO!™ Modbus" with the subtitle "PLC integration"; dark variants use light text. Do not use the Siemens logo or the LOGO! artwork.
+
+WORKFLOWS
+- validate.yaml: on push, pull_request, workflow_dispatch and weekly; jobs hassfest (home-assistant/actions/hassfest@master) and hacs (hacs/action@main, category integration). Both must pass without warnings.
+- release.yaml: on push to main touching manifest.json, and workflow_dispatch; reads version from manifest.json and, when release v<version> does not exist, runs gh release create v<version> --generate-notes. Pushing the workflow alone releases nothing.
+
+QUALITY
+- Offline tests with the standard library only (unittest, HA and pymodbus stubbed), run with python3 -m unittest discover -s tests: shutdown closes the connection and blocks reconnects, a pending selector reset runs at once on shutdown, a reset in progress is allowed to finish, the selector still resets after its delay, shutdown completes with an unreachable LOGO!. Also cover the VW names and that parallel NQ writes keep both bits. State honestly what could not be verified on a real LOGO!.
+- Do not commit __pycache__ or .pyc files.
+- Work on a branch, run the tests and the validate workflow, then merge to main when asked. Releases are made by the repository owner: raise the version only after validation passed, because the push publishes the release.
